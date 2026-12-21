@@ -1,0 +1,21 @@
+flowchart TD
+    A["Agent calls a Code0 search tool"] --> X["Build the expected repository set:<br/>named repositories, or Code0's repository list (FR-006)"]
+    X --> B{{"Can this repository be searched?"}}
+    B -->|"No: not indexed, not on this machine, or indexing failed"| NS["not_searched<br/>reason given"]
+    B -->|Yes| C["Run the search over the declared scope"]
+    C --> E{{"Did the tool error?"}}
+    E -->|Yes| F["failed<br/>error given"]
+    E -->|No| T{{"Results cut short?<br/>truncated is true"}}
+    T -->|Yes| P1["possibly_incomplete<br/>results cut short"]
+    T -->|No| P{{"Search used the index, and the index<br/>is partial or out of date?"}}
+    P -->|Yes| P2["possibly_incomplete<br/>index state given"]
+    P -->|No| Q{{"Other known limitation?<br/>skipped files, discovery stopped early"}}
+    Q -->|Yes| P3["possibly_incomplete<br/>limitation given"]
+    Q -->|No| G{{"Result count is 0?"}}
+    G -->|No| H["no_known_gaps<br/>results returned"]
+    G -->|"Yes: reference, text or symbol search"| I["Guard: scan the same files for the name,<br/>last part of a dotted name, whole word"]
+    I --> J{{"Scan finished within its time budget?"}}
+    J -->|No| K["possibly_incomplete<br/>gap check did not finish"]
+    J -->|Yes| L{{"Text matches found?"}}
+    L -->|Yes| M["possibly_incomplete<br/>N unverified text matches"]
+    L -->|No| N["no_known_gaps<br/>count 0, text scan also empty"]

@@ -1,0 +1,25 @@
+sequenceDiagram
+    actor Dev as Developer
+    participant UI as Code0 Chat
+    participant Agent as Coding agent
+    participant Tools as Code0 search tools
+    participant Repo as Local checkout
+
+    Dev->>UI: "Who calls crud.create_user?"
+    UI->>Agent: Question
+    Agent->>Tools: find_references(create_user)
+    Tools->>Repo: Reference lookup
+    Repo-->>Tools: 0 references
+    Tools->>Repo: Guard text scan
+    Repo-->>Tools: name found on 30 lines
+    Tools-->>Agent: possibly_incomplete (name on 30 lines as text)
+    Tools-->>UI: Receipt entry 1
+    UI-->>Dev: Step label: "No references found (possibly incomplete)"
+    Agent->>Repo: Reads files directly
+    Agent-->>UI: Answer: 3 callers
+    UI->>UI: Combine entries (FR-009 rules)
+    alt Receipt built
+        UI-->>Dev: Answer + amber receipt line
+    else Receipt build fails
+        UI-->>Dev: Answer + "Receipt unavailable · Retry"
+    end

@@ -1,0 +1,9 @@
+flowchart LR
+    A["All receipt entries for the answer"] --> B{"Any entries?"}
+    B -->|No| Z["Grey: No Code0 searches were used"]
+    B -->|Yes| C["Count each status separately:<br/>failed and possibly_incomplete in searches,<br/>not_searched in distinct repositories"]
+    C --> D{"Any failed?"}
+    D -->|Yes| RED["Red line: scope union and every non-clean count,<br/>failed first"]
+    D -->|No| E{"Any possibly_incomplete or not_searched?"}
+    E -->|Yes| AMB["Amber line: scope union and every non-clean count"]
+    E -->|No| GREY["Grey line: scope union and no known gaps"]
